@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KLE Connect — Frontend Design Reference</title>
+<style>
+:root{--navy:#102A56;--orange:#F97316;--light:#EFF6FF;--white:#FFFFFF;--slate:#1E293B;--grey:#F1F5F9;--line:#d8e1ec;--muted:#64748b}
+*{box-sizing:border-box}body{margin:0;background:var(--grey);color:var(--slate);font:16px/1.65 Inter,Poppins,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(120deg,var(--navy),#1b477c);color:#fff;padding:48px max(20px,calc((100% - 1160px)/2));border-bottom:6px solid var(--orange)}
+header .eyebrow{font-size:.78rem;letter-spacing:.13em;text-transform:uppercase;color:#ffd8bd;font-weight:700}
+h1{font-size:clamp(2rem,4vw,3.25rem);line-height:1.12;margin:.6rem 0}header p{max-width:850px;color:#e8effa;margin:0}
+.shell{max-width:1160px;margin:auto;padding:26px 20px 64px;display:grid;grid-template-columns:245px minmax(0,1fr);gap:24px}
+nav{position:sticky;top:16px;align-self:start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+nav b{display:block;color:var(--navy);margin-bottom:8px}nav a{display:block;color:var(--slate);text-decoration:none;padding:6px 8px;border-radius:7px;font-size:.91rem}nav a:hover{background:var(--light);color:var(--navy)}
+main{min-width:0}.intro,section{background:#fff;border:1px solid var(--line);border-radius:15px;padding:23px;margin-bottom:17px;box-shadow:0 5px 18px #102a5608}
+h2{color:var(--navy);font-size:1.38rem;margin:0 0 12px}h3{color:var(--navy);font-size:1.04rem;margin:18px 0 6px}
+p{margin:7px 0 12px}ul,ol{padding-left:22px}li{margin:4px 0}
+.tag{display:inline-block;background:var(--light);color:var(--navy);padding:3px 9px;border-radius:30px;font-size:.78rem;font-weight:700;margin:2px 4px 4px 0}
+.note{padding:12px 15px;background:var(--light);border-left:4px solid var(--orange);border-radius:7px;margin:13px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mini{background:#f8fbff;border:1px solid var(--line);border-radius:11px;padding:14px}.mini b{display:block;color:var(--navy)}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.92rem}th,td{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid var(--line)}th{background:var(--light);color:var(--navy)}
+code{background:var(--grey);padding:2px 5px;border-radius:4px}.prompt{white-space:pre-wrap;overflow-wrap:anywhere;background:#10213d;color:#f2f6fc;border-radius:10px;padding:16px;font:.9rem/1.6 ui-monospace,monospace}
+footer{text-align:center;color:var(--muted);padding:22px;font-size:.88rem}
+@media(max-width:850px){.shell{grid-template-columns:1fr}nav{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}nav b{grid-column:1/-1}.grid{grid-template-columns:1fr}}
+@media(max-width:480px){header{padding:34px 18px}.shell{padding:14px 11px 40px}.intro,section{padding:17px}nav{grid-template-columns:1fr 1fr}table{font-size:.82rem}th,td{padding:7px}}
+</style>
+</head>
+<body>
+<header>
+<div class="eyebrow">Google AI Studio · Functional prototype reference · Version 4.0</div>
+<h1>KLE Connect</h1>
+<p>A single-college website bringing technical events, cultural events and placement-drive information into one shared experience.</p>
+</header>
+<div class="shell">
+<nav aria-label="Document navigation">
+<b>On this page</b>
+<a href="#purpose">Purpose and scope</a><a href="#roles">Roles and permissions</a><a href="#auth">Homepage and sign-in</a>
+<a href="#onboarding">Account onboarding</a><a href="#dashboards">Dashboards</a><a href="#accounts">Student accounts</a>
+<a href="#events">Events and registration</a><a href="#placements">Placements</a><a href="#monitoring">Analytics and monitoring</a><a href="#ai">AI features</a><a href="#records">Registration and results</a>
+<a href="#design">Visual system</a><a href="#states">UI states</a><a href="#security">Security boundary</a>
+<a href="#decisions">Open decisions</a><a href="#instruction">AI Studio instruction</a>
+</nav>
+<main>
+<div class="intro">
+<span class="tag">Product reference</span><span class="tag">Frontend specification</span><span class="tag">Not production implementation</span>
+<h2>Read this first</h2>
+<p>This reference defines intended screens and interactions. It does not prove that production authentication, database persistence, backend authorisation or monitoring is implemented.</p>
+<div class="note"><b>Current phase:</b> Functional frontend prototype using realistic dummy records and mock authentication. Real backend, authentication and database integration will be completed in a later development stage. Do not describe this prototype as production-secure.</div>
+</div>
+
+<section id="purpose">
+<h2>1. Purpose and scope</h2>
+<ul>
+<li>Exactly one college; no multi-college or branch-based functionality.</li>
+<li>Exactly four roles: Main Admin, Principal, Professor and Student.</li>
+<li>One common homepage and shared website structure for all visitors and users.</li>
+<li>Technical events, cultural events, event details and placement-drive information.</li>
+<li>Preserve existing event discovery, calendar and individual/team registration flows that do not conflict.</li>
+<li>Use dummy data for all prototype accounts, events, placements, activity and monitoring records.</li><li>Exactly three AI features: AI Event Assistance, AI Placement Drive Assistance and AI Announcement.</li>
+</ul>
+</section>
+
+<section id="roles">
+<h2>2. Roles and permissions</h2>
+<table><thead><tr><th>Role</th><th>Capabilities</th><th>Restrictions</th></tr></thead><tbody>
+<tr><td>Main Admin</td><td>Private platform administration; user and role management; platform settings; analytics; simulated monitoring, errors, failed operations and audit/activity views.</td><td>Cannot permanently delete student accounts. No public signup.</td></tr>
+<tr><td>Principal</td><td>Generate individual Professor invitations; manage Professor accounts; view/update/deactivate/permanently delete student accounts; manage permitted events and placements.</td><td>Uses the shared Professor Sign In page. Additional responsibilities require approval.</td></tr>
+<tr><td>Professor</td><td>Activate through an individual invitation; add/edit event and placement information; view/update/deactivate permitted student accounts; view relevant activity.</td><td>Cannot permanently delete student accounts. Editing does not automatically publish.</td></tr>
+<tr><td>Student</td><td>Create account, sign in, view events and eligible placement information, view profile and use permitted student features.</td><td>No staff/admin dashboards or protected staff actions.</td></tr>
+</tbody></table>
+</section>
+
+<section id="auth">
+<h2>3. Common homepage and sign-in</h2>
+<p>All roles and visitors enter through the same public homepage. The only public sign-in choices are:</p>
+<div class="grid">
+<div class="mini"><b>Student Sign In</b>Student login and Create Account flow. Student registration collects full name, unique college registration number, course, email and password.</div>
+<div class="mini"><b>Professor Sign In</b>Shared sign-in for Principal and Professor. Role is resolved after authentication and routes to the correct dashboard. Professor Create Account requires an invitation code; Principal activation requires a special credential.</div>
+</div>
+<div class="note"><b>Main Admin:</b> Uses a private administrative route that is not displayed as a third public sign-in option. No public Main Admin registration exists.</div>
+</section>
+
+<section id="onboarding">
+<h2>4. Controlled account onboarding</h2>
+<h3>Main Admin</h3><ol><li>Privately provision the Main Admin account.</li><li>Include a dummy demonstration account for prototype testing.</li><li>No public signup or registration form.</li></ol>
+<h3>Principal</h3><ol><li>Main Admin privately provides a special activation credential.</li><li>Principal opens Professor Sign In and chooses Principal activation.</li><li>Principal validates the credential and sets a personal password.</li><li>Role resolves to Principal and routes to the Principal dashboard.</li></ol>
+<h3>Professor</h3><ol><li>Principal generates one unique invitation per selected Professor.</li><li>Principal shares the individual code.</li><li>Professor opens Professor Sign In → Create Account.</li><li>Professor enters name, official email, optional staff ID and invitation code.</li><li>Valid code permits password creation and Professor activation.</li><li>Each code is single-use. Statuses: Unused, Redeemed, Expired, Revoked.</li></ol>
+<h3>Student</h3><ol><li>Student chooses Student Sign In → Create Account.</li><li>Enters full name, unique college registration number, course, email and password.</li><li>Duplicate registration numbers are rejected.</li><li>Student account creation is separate from event registration.</li></ol>
+</section>
+
+<section id="dashboards">
+<h2>5. Role-specific dashboards</h2>
+<h3>Main Admin dashboard</h3>
+<p>Show exactly these primary sections:</p>
+<div class="grid">
+<div class="mini"><b>Overview</b>Platform summary and key account/event counters.</div>
+<div class="mini"><b>User Management</b>Account list, status and permitted account actions.</div>
+<div class="mini"><b>Role Management</b>Four role assignments and permission overview.</div>
+<div class="mini"><b>Analytics</b>Simulated account, invitation, event and website usage metrics.</div>
+<div class="mini"><b>System Monitoring</b>Simulated functionality/status indicators and failed operations.</div>
+<div class="mini"><b>Error Logs</b>Dummy application error records.</div>
+<div class="mini"><b>Activity / Audit Logs</b>Sample account-management and administrative actions.</div>
+<div class="mini"><b>Platform Settings</b>Prototype settings only; no unapproved settings modules.</div>
+</div>
+<h3>Main Admin role dropdown</h3>
+<p>Provide exactly three options: Principal, Professors and Students. The selected view shows role-owned functionality and operational status only; it does not impersonate the role or transfer routine work to Main Admin.</p>
+<table><thead><tr><th>Role</th><th>Functionality to monitor</th></tr></thead><tbody>
+<tr><td>Principal</td><td>Account activation; Professor invitations; student account-management functions; errors and failed operations.</td></tr>
+<tr><td>Professors</td><td>Event creation/editing; placement management; student account-management functions; errors and failed operations.</td></tr>
+<tr><td>Students</td><td>Account registration/login; event discovery/registration; registration status; access and functionality errors.</td></tr>
+</tbody></table>
+<h3>Principal dashboard</h3><ul><li>Professor invitation generation and invitation status tracking.</li><li>Professor account management.</li><li>Student account view, update, deactivate and Principal-only permanent delete.</li><li>Permitted event and placement management.</li></ul>
+<h3>Professor dashboard</h3><ul><li>Add/edit event details and upload posters.</li><li>Add/edit placement information.</li><li>View/update/deactivate permitted student accounts.</li><li>View relevant activities.</li><li>No permanent student deletion.</li></ul>
+<h3>Student dashboard</h3><ul><li>Event discovery, event details and calendar.</li><li>Placement information subject to the approved eligibility rule.</li><li>Profile and permitted student features, including preserved event registration functionality.</li></ul>
+</section>
+
+<section id="accounts">
+<h2>6. Student account management</h2>
+<table><thead><tr><th>Action</th><th>Main Admin</th><th>Principal</th><th>Professor</th><th>Student</th></tr></thead><tbody>
+<tr><td>View</td><td>Permitted scope</td><td>Yes</td><td>Yes</td><td>Own account</td></tr>
+<tr><td>Update</td><td>Permitted scope</td><td>Yes</td><td>Yes</td><td>Permitted own fields</td></tr>
+<tr><td>Deactivate</td><td>Permitted scope</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+<tr><td>Permanently delete</td><td><b>No</b></td><td><b>Yes</b></td><td><b>No</b></td><td><b>No</b></td></tr>
+</tbody></table>
+<ul><li>Deactivation blocks account access but preserves the account record.</li><li>Permanent deletion requires an explicit confirmation step and is available only to Principal.</li><li>Do not silently delete historical event registrations or linked records. Retention behaviour requires a separate decision.</li><li>Every action must be checked at the application/action layer, not only by hiding controls.</li></ul>
+</section>
+
+<section id="events">
+<h2>7. Events, calendar and registration</h2>
+<p>Preserve the existing event catalogue and management patterns within the single-college scope.</p>
+<ul>
+<li>Technical and Cultural event categories; event listing, details, posters, dates, venue, description, eligibility, instructions and approved contact details.</li>
+<li>Search and combined filters without college or branch filters.</li>
+<li>Calendar displays approved events and opens the selected event details.</li>
+<li>Principal and Professor may add/edit permitted event information.</li>
+<li>Editing and publishing are separate. Draft/review/published states remain distinct until approval rules are finalised.</li>
+<li>Preserve individual and team event registration, My Registrations and Pending-only cancellation.</li>
+<li>Registration statuses: Pending, Selected and Not selected; cancellation may be separately represented as Cancelled.</li>
+</ul>
+</section>
+
+<section id="placements">
+<h2>8. Placement information</h2>
+<p>Keep the existing placement page layout. Each placement should concisely show verified company name/logo, job role, required skills, eligibility criteria, recruitment date/deadline and application information or approved link. Do not invent vacancies, salary, company details or hiring partnerships. Existing eligibility remains subject to confirmation of the semester 5/6 rule and authoritative academic source.</p>
+<p>At the bottom of the placement section, show a responsive horizontal moving carousel of up to five companies verified as hiring through the college. Use genuine logo assets only when verified. If fewer than five are verifiable, show only that verified set. The carousel may visually echo the announcement ticker; do not redesign the rest of the placement page.</p>
+</section>
+
+<section id="monitoring">
+<h2>9. Analytics and monitoring — simulated only</h2>
+<p>Show registered student count, Professor/Principal accounts, published events, Technical/Cultural statistics, total event registrations, most participated category, placement drives, platform usage and other existing account/invitation metrics. Show most-viewed events only if view tracking exists. Registrations are not attendance. Error monitoring includes failed login, activation, event, placement, registration, permission, AI and application/database errors where connected. Every issue shows affected role, functionality, description, date/time, severity and status; unresolved issues can be reviewed. Use date, role, severity, status and functionality filters where useful.</p>
+<div class="note"><b>Important:</b> These are simulated prototype values. They are not live analytics, actual server errors, production logs or infrastructure monitoring. Production observability is a later integration requirement.</div>
+</section>
+
+
+<section id="ai">
+<h2>9. Exactly three AI features</h2>
+<div class="note"><b>Scope lock:</b> KLE Connect contains exactly AI Event Assistance, AI Placement Drive Assistance and AI Announcement. Do not add other AI features.</div>
+<h3>AI Event Assistance</h3>
+<p>Student-facing assistant for Technical/Cultural events, hackathons, competitions, event dates/times/venues, organising college as stored, individual/team participation, eligibility, registration procedures/deadlines, FAQs and the authenticated student's own registration status.</p>
+<p>Recommendations use: Event Name; Category; Organising College; Date &amp; Time; Venue; Eligibility; Registration Deadline; Registration Link. Use approved event records only. Public visitors may browse public event details. Registration and student-specific status require sign-in. Status lookup is restricted to the current student's own records (Pending, Selected, Not Selected, Cancelled). No invented details, other-student data, unconfirmed success or silent registration changes. Registration/cancellation requires explicit student confirmation.</p>
+<h3>AI Placement Drive Assistance</h3>
+<p>Answers about approved placement drives, companies, roles, eligibility, technical/non-technical skills, recruitment procedures and preparation. Preparation answers follow: concept explanation, practical example, preparation advice, practice questions when appropriate. Clearly separate verified KLE Connect drive facts from general preparation guidance. Never guarantee placement/selection, invent salaries/vacancies/dates, expose confidential data or submit applications/student information without explicit authorisation and confirmation.</p>
+<h3>AI Announcement</h3>
+<p>Three categories only: Upcoming Events; Important Updates; Winners and Achievements. Generate rows dynamically from approved event, placement and event-result records. Exclude duplicates, expired and irrelevant items; prioritise urgent/upcoming items; link to the source page. Never invent winners or positions. At least two sample rows per category are required in the prototype.</p>
+<table><thead><tr><th>TYPE</th><th>EVENT / UPDATE</th><th>DATE / TIME</th><th>STATUS</th></tr></thead><tbody>
+<tr><td>Upcoming Events</td><td>Sample Technical Workshop — Demo Record A</td><td>Sample date/time A</td><td>Upcoming · Sample</td></tr>
+<tr><td>Upcoming Events</td><td>Sample Cultural Competition — Demo Record B</td><td>Sample date/time B</td><td>Upcoming · Sample</td></tr>
+<tr><td>Important Updates</td><td>Sample Event Registration Deadline — Demo Record A</td><td>Sample deadline A</td><td>Action Required · Sample</td></tr>
+<tr><td>Important Updates</td><td>Sample Placement Drive Update — Demo Record B</td><td>Sample date/time B</td><td>Information · Sample</td></tr>
+<tr><td>Winners and Achievements</td><td>Sample Approved Event Result — Demo Record A (winner name/position from fixture)</td><td>Sample result date A</td><td>Published · Sample</td></tr>
+<tr><td>Winners and Achievements</td><td>Sample Approved Event Result — Demo Record B (winner name/position from fixture)</td><td>Sample result date B</td><td>Published · Sample</td></tr>
+</tbody></table>
+<p><b>Ticker visual:</b> dark matte bezel #120606; deep red screen #2a0303; bright red LED text #ff2a1f; monospace/pixel font; layered red glow; subtle dot-matrix background; stationary white headings; continuous right-to-left movement; visible separators; pause on hover; consistent seamless animation; no flicker/jumps; responsive desktop/mobile; no audio. Preserve the wider KLE colour identity. Announcement add/edit/remove permissions must follow the approved content governance; exact roles remain open.</p>
+</section>
+<section id="records">
+<h2>10. Student registrations and event results</h2>
+<ul><li>One unique Student account/profile per student.</li><li>Each event registration is a separate record linked to the existing student and event; multiple registrations never create duplicate student accounts.</li><li>Registration history is retrievable; statuses are Pending, Selected, Not Selected and Cancelled.</li><li>Finalist/winner results are separate event-result records linked to the event and relevant student/team. First, second and third positions come only from approved result records.</li><li>Deactivation or permanent deletion does not delete historical registrations or result records. Post-deletion identity retention/anonymisation is an Open Decision.</li><li>Do not infer attendance from registration.</li></ul>
+</section>
+<section id="design">
+<h2>11. Visual design system</h2>
+<table><thead><tr><th>Token</th><th>Value / use</th></tr></thead><tbody>
+<tr><td>Navy blue</td><td><code>#102A56</code> — navigation, headings and primary surfaces</td></tr>
+<tr><td>Orange</td><td><code>#F97316</code> — primary action and highlights</td></tr>
+<tr><td>Light blue</td><td><code>#EFF6FF</code> — soft backgrounds and selected surfaces</td></tr>
+<tr><td>White</td><td><code>#FFFFFF</code> — cards and content surfaces</td></tr>
+<tr><td>Dark slate</td><td><code>#1E293B</code> — primary text</td></tr>
+<tr><td>Soft grey</td><td><code>#F1F5F9</code> — page background</td></tr>
+<tr><td>Typography</td><td>Poppins or Inter; clear hierarchy and readable line-height</td></tr>
+</tbody></table>
+<p>Maintain the existing KLE visual identity, professional college style, clear navigation and responsive desktop/tablet/mobile layouts. Avoid unnecessary animations.</p>
+</section>
+
+<section id="states">
+<h2>12. Navigation, interaction and UI states</h2>
+<ul><li>All navigation and actions must have a defined destination or operation.</li><li>Show loading, empty, validation, success and error states.</li><li>Use clear status indicators for accounts, invitations and content workflows.</li><li>Require confirmation for permanent deletion and other destructive actions.</li><li>Display a clear denial message for unauthorised actions.</li><li>Label dummy records and simulated monitoring consistently.</li></ul>
+</section>
+
+<section id="security">
+<h2>13. Security and prototype limitations</h2>
+<ul><li>Mock authentication and client-side role checks are for demonstration only.</li><li>Never claim production-grade security or real persistence.</li><li>Do not use real student records or credentials.</li><li>Do not expose private account details on public pages.</li><li>Production must enforce authentication, role checks and record permissions in trusted backend/data services.</li><li>Permanent student deletion must be Principal-only and governed by an approved retention policy.</li></ul>
+</section>
+
+<section id="decisions">
+<h2>14. Open decisions</h2>
+<ul>
+<li>Main Admin private route name and production access safeguards.</li>
+<li>Principal activation credential format, expiry, delivery and recovery.</li>
+<li>Professor invitation expiry, email binding and reissue policy.</li>
+<li>Whether staff ID is mandatory.</li>
+<li>Main Admin student update/deactivation scope.</li>
+<li>Event/placement publication reviewer and approval transitions.</li>
+<li>Placement eligibility source and final semester rule.</li>
+<li>Team registration rules, event cancellation cut-off and historical record retention.</li>
+<li>Production identity provider, backend, database, storage, hosting and monitoring.</li><li>Announcement add/edit/remove authority and approval policy.</li><li>Verified source/ranking and logo asset owner for top hiring companies.</li><li>Event-view tracking/privacy policy for most-viewed analytics.</li><li>Event-result wording and approval authority; winner/finalist label definitions.</li><li>Attendance tracking is not in scope; do not infer attendance.</li>
+</ul>
+</section>
+
+<section id="instruction">
+<h2>15. Google AI Studio build instruction</h2>
+<div class="prompt">Read 00_INDEX.md and all project documents before building. Continue the existing KLE Connect project and preserve its technology stack and visual identity.
+
+Build a functional frontend prototype using dummy data and mock authentication only. The platform has one college and exactly four roles: Main Admin, Principal, Professor and Student.
+
+Use one common public homepage and exactly two public sign-in options: Student Sign In and Professor Sign In. Principal and Professor share Professor Sign In; resolve the account role after authentication and route to the correct dashboard. Main Admin uses a private route with no public signup and no third public sign-in option.
+
+Demonstrate Main Admin private provisioning, Principal activation through a special credential from Main Admin, individual single-use Professor invitations generated by Principal, and Student self-registration using a unique college registration number. Student account creation is separate from event registration.
+
+Enforce permissions at every protected action in application logic. Principal alone can permanently delete student accounts; Professor and Main Admin must be denied. Deactivation blocks access but preserves the account record. Require confirmation before Principal deletion and preserve linked historical records in the prototype pending a retention decision.
+
+Provide Main Admin sections: Overview, User Management, Role Management, Analytics, System Monitoring, Error Logs, Activity / Audit Logs and Platform Settings. Analytics, monitoring, errors and activities must be clearly simulated sample data, never real server or production telemetry.
+
+Preserve event discovery, event details, calendar, individual/team registration, Pending-only cancellation and placement information where they do not conflict. Implement exactly three AI features: AI Event Assistance, AI Placement Drive Assistance and AI Announcement, using only approved records and the access rules in the documentation. Keep one student account separate from multiple event-registration records and separate event-result records. Never infer attendance from registrations. Main Admin role dropdown is monitoring-only; it does not grant routine Principal/Professor actions. Keep placement concise and use only verified company logos in the bottom carousel. The announcement ticker must use the three defined categories and fixed headings, with no audio. Keep content editing separate from publishing; do not invent an approval role or workflow decision.
+
+Do not add colleges, branches, extra roles, public Main Admin registration, shared invitations, unapproved permissions or unrelated features. Do not integrate a real backend or database in this stage and do not claim mock authentication is production-secure.
+
+Use #102A56, #F97316, #EFF6FF, #FFFFFF, #1E293B and #F1F5F9. Ensure responsive desktop, tablet and mobile layouts, clear validation and error states, and consistent navigation.</div>
+</section>
+<footer>KLE Connect · Frontend Design Reference · Version 4.0 · 27 December 2026</footer>
+</main>
+</div>
+</body>
+</html>

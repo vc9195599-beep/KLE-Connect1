@@ -1,0 +1,8 @@
+{
+  "name": "KLE Connect Campus Portal",
+  "description": "KLE Connect Campus Events and Placement Portal with Editorial Design",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

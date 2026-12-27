@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KLE Campus Events &amp; Placement Platform — Frontend Design Reference</title>
+<style>
+:root{--navy:#102A56;--orange:#F97316;--light:#EFF6FF;--white:#FFFFFF;--slate:#1E293B;--grey:#F1F5F9;--line:#d8e1ec;--muted:#64748b}
+*{box-sizing:border-box}body{margin:0;background:var(--grey);color:var(--slate);font:16px/1.65 Inter,Poppins,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(120deg,var(--navy),#1b477c);color:#fff;padding:48px max(20px,calc((100% - 1160px)/2));border-bottom:6px solid var(--orange)}
+header .eyebrow{font-size:.78rem;letter-spacing:.13em;text-transform:uppercase;color:#ffd8bd;font-weight:700}
+h1{font-size:clamp(2rem,4vw,3.25rem);line-height:1.12;margin:.6rem 0}header p{max-width:800px;color:#e8effa;margin:0}
+.shell{max-width:1160px;margin:auto;padding:26px 20px 64px;display:grid;grid-template-columns:245px minmax(0,1fr);gap:24px}
+nav{position:sticky;top:16px;align-self:start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+nav b{display:block;color:var(--navy);margin-bottom:8px}nav a{display:block;color:var(--slate);text-decoration:none;padding:6px 8px;border-radius:7px;font-size:.91rem}nav a:hover{background:var(--light);color:var(--navy)}
+main{min-width:0}.intro,section{background:#fff;border:1px solid var(--line);border-radius:15px;padding:23px;margin-bottom:17px;box-shadow:0 5px 18px #102a5608}
+h2{color:var(--navy);font-size:1.38rem;margin:0 0 12px}h3{color:var(--navy);font-size:1.04rem;margin:18px 0 6px}
+p{margin:7px 0 12px}ul,ol{padding-left:22px}li{margin:4px 0}
+.tag{display:inline-block;background:var(--light);color:var(--navy);padding:3px 9px;border-radius:30px;font-size:.78rem;font-weight:700;margin:2px 4px 4px 0}
+.note{padding:12px 15px;background:var(--light);border-left:4px solid var(--orange);border-radius:7px;margin:13px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mini{background:#f8fbff;border:1px solid var(--line);border-radius:11px;padding:14px}.mini b{display:block;color:var(--navy)}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.92rem}th,td{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid var(--line)}th{background:var(--light);color:var(--navy)}
+code{background:var(--grey);padding:2px 5px;border-radius:4px}.prompt{white-space:pre-wrap;overflow-wrap:anywhere;background:#10213d;color:#f2f6fc;border-radius:10px;padding:16px;font: .9rem/1.6 ui-monospace,monospace}
+footer{text-align:center;color:var(--muted);padding:22px;font-size:.88rem}
+@media(max-width:850px){.shell{grid-template-columns:1fr}nav{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}nav b{grid-column:1/-1}.grid{grid-template-columns:1fr}}
+@media(max-width:480px){header{padding:34px 18px}.shell{padding:14px 11px 40px}.intro,section{padding:17px}nav{grid-template-columns:1fr 1fr}table{font-size:.82rem}th,td{padding:7px}}
+</style>
+</head>
+<body>
+<header>
+<div class="eyebrow">Google AI Studio · Frontend design reference · Version 2.0 · Draft for review</div>
+<h1>KLE Campus Events &amp; Placement Platform</h1>
+<p>A KLE-restricted multi-college portal for approved technical and cultural events, internal event registration, event calendars and placement information for eligible 5th- and 6th-semester students.</p>
+</header>
+<div class="shell">
+<nav aria-label="Document navigation">
+<b>On this page</b>
+<a href="#purpose">Purpose and scope</a><a href="#roles">Roles and permissions</a><a href="#intro">Introduction carousel</a>
+<a href="#dashboard">Dashboards</a><a href="#events">Events and search</a><a href="#registration">Registration</a>
+<a href="#calendar">Calendar</a><a href="#placements">Placements</a><a href="#workflow">Approval workflow</a>
+<a href="#design">Visual system</a><a href="#states">UI states</a><a href="#security">Security</a>
+<a href="#technology">Technical boundaries</a><a href="#decisions">Open decisions</a><a href="#prompt">AI Studio instruction</a>
+</nav>
+<main>
+<div class="intro">
+<span class="tag">Product reference</span><span class="tag">Frontend specification</span><span class="tag">Not implementation code</span>
+<h2>Read this first</h2>
+<p>This reference describes intended screens, interactions, sample content and design constraints. It does not prove that authentication, database persistence, approval, notification or backend integrations are implemented.</p>
+<div class="note"><b>Current phase:</b> Build the frontend prototype in Google AI Studio using clearly labelled Sample Data. The final backend, identity provider and database are not selected. Supabase may be evaluated later; it is not a confirmed database decision.</div>
+</div>
+
+<section id="purpose">
+<h2>1. Purpose and scope</h2>
+<p>Centralise verified KLE event and placement information that is otherwise fragmented across college channels. Students discover approved events across participating KLE colleges and can register within the platform. Placement opportunities are restricted to verified 5th- and 6th-semester students.</p>
+<ul><li>KLE users only; no public non-KLE access.</li><li>Technical and Cultural events are separate categories.</li><li>Only approved/published events and placement information are visible to students.</li><li>Event registration and team registration are in scope. Job application submission is not.</li></ul>
+</section>
+
+<section id="roles">
+<h2>2. Roles and permissions</h2>
+<table><thead><tr><th>Role</th><th>Responsibilities</th><th>Restrictions</th></tr></thead><tbody>
+<tr><td>Main Admin</td><td>Platform-wide governance, access and college management, oversight and audit.</td><td>Separate from Principal; not a student-facing publisher role.</td></tr>
+<tr><td>Principal</td><td>Approves/rejects Professor access; adds/edits/manages college events, registrations, shortlisting and placement information.</td><td>College-level scope; cannot be treated as Main Admin.</td></tr>
+<tr><td>Professor</td><td>After Principal approval: add/edit events, manage registrations/shortlisting and manage authorised placement content.</td><td>No publishing or registration-management access while pending/rejected; limited to assigned scope.</td></tr>
+<tr><td>Student</td><td>View approved events, calendars and details; register for own/other participating KLE college events.</td><td>Cannot publish, edit, approve or shortlist. Placement access only for verified semester 5/6.</td></tr>
+</tbody></table>
+<div class="note"><b>Professor approval:</b> Professor access requests must be approved by the Principal before publisher permissions are activated. A Professor cannot self-approve.</div>
+</section>
+
+<section id="intro">
+<h2>3. Introduction carousel — before sign-in</h2>
+<p>Show exactly three introductory cards as the first screen when a visitor opens the portal. Provide left and right arrows, a visible active-card indicator and a “Continue to KLE Sign In” action. The carousel explains the product; it does not expose protected records.</p>
+<div class="grid">
+<div class="mini"><b>Card 1 — Why it exists</b>Event and placement announcements are scattered across different college channels. The portal brings relevant KLE information together.</div>
+<div class="mini"><b>Card 2 — Purpose</b>Discover approved technical and cultural events, event details and placement opportunities across participating KLE colleges.</div>
+<div class="mini"><b>Card 3 — How it helps</b>Students discover and register; Professors publish/manage after approval; Principals approve Professor access and oversee college information.</div>
+</div>
+<p>Keep the wording concise and editable during design review. Use responsive cards, accessible arrow labels and keyboard-operable controls.</p>
+</section>
+
+<section id="dashboard">
+<h2>4. Dashboards and navigation</h2>
+<h3>Student dashboard</h3><ul><li>Announcements and updates.</li><li>Upcoming events, Technical events and Cultural events.</li><li>Event Calendar and My Registrations.</li><li>Placement Opportunities only for verified 5th/6th-semester students.</li></ul>
+<h3>Professor dashboard</h3><ul><li>Event cards with Add Event, Edit Event and Manage Registrations/Shortlisting actions within assigned scope.</li><li>Placement section to add, edit and manage placement-drive information.</li><li>Submission/review status and correction messages.</li></ul>
+<h3>Principal dashboard</h3><ul><li>Professor access request approvals.</li><li>Add/edit/manage college events and registrations/shortlisting.</li><li>Add/edit/manage college placement information and review submissions.</li></ul>
+<h3>Main Admin dashboard</h3><ul><li>Platform-wide governance, college/role management, oversight and audit.</li><li>Keep Main Admin controls separate from Principal controls.</li></ul>
+<p>Use consistent top navigation, role-aware menu items, profile actions and an in-app Back control on inner pages. Back returns to the previous in-app page; if no safe history exists, return to the role dashboard.</p>
+</section>
+
+<section id="events">
+<h2>5. Events listing, details and search</h2>
+<p>Provide All Events, Technical and Cultural views. Show only approved/published records to students.</p>
+<table><thead><tr><th>Event card fields</th><th>Event details fields</th></tr></thead><tbody>
+<tr><td>Poster, event name, organising college/branch, date/time, category, eligibility/participation scope, View Details.</td><td>Poster, event name, organising college/branch, date/time, category, eligibility/participation scope, venue/location, description, participation instructions, approved contact information and Register action.</td></tr>
+</tbody></table>
+<ul><li>Search by event name and relevant descriptive fields.</li><li>Filters: category, college/branch, date, eligibility/participation scope and relevant status.</li><li>Filters must combine and return the correct matching records.</li><li>View Details must open the selected event record, not a generic page.</li><li>Use sample event cards and clearly label the records Sample Data.</li></ul>
+</section>
+
+<section id="registration">
+<h2>6. Individual and team event registration</h2>
+<h3>Individual registration form</h3>
+<ul><li>Full Name</li><li>Phone Number</li><li>Register Number</li><li>Semester</li><li>Submit</li></ul>
+<p>After success, display a confirmation card: “Registration successful!”, Event Name, Organising College, Registration Date and Current Status. Status values are Pending, Selected and Not selected. Student can cancel only while status is Pending. Selected and Not selected states must not offer student cancellation.</p>
+<h3>Team registration</h3>
+<ul><li>Team Name</li><li>Team Leader</li><li>Team Members</li><li>One team leader/member submits on behalf of the team.</li><li>Show Pending, Selected or Not selected status updates to the permitted team context.</li></ul>
+<p>Students may register for multiple events. Principal and authorised Professors manage registrations/shortlisting within their event scope. Protect register numbers, phone numbers and team details.</p>
+</section>
+
+<section id="calendar">
+<h2>7. Event calendar</h2>
+<ul><li>Provide calendar view of approved events.</li><li>Filters: branch/college and event category (Technical/Cultural).</li><li>Selecting an event opens the correct Event Details page.</li><li>Calendar is view-only; registration takes place on Event Details.</li><li>Show empty/loading/error states and responsive month/list layouts where appropriate.</li></ul>
+</section>
+
+<section id="placements">
+<h2>8. Placement opportunities — semester 5/6 only</h2>
+<p>Placement section is available from the student dashboard only to verified 5th- and 6th-semester students. Other students see a short eligibility message and no placement records.</p>
+<h3>Placement listing</h3><ul><li>Heading and introduction; search by company name or job role.</li><li>Filters: college/branch, batch and drive status.</li><li>Cards: company name/logo, job role, location, eligibility, compensation and drive status.</li><li>View Details opens the matching drive.</li></ul>
+<h3>Placement details and updates</h3><ul><li>Company overview, role/description, salary/package or stipend, location and employment type.</li><li>Eligibility, assessment/interview stages, schedule, instructions and approved placement-cell contact.</li><li>Drive announcements, assessment/interview updates and confirmed outcomes.</li></ul>
+<h3>Professor/Principal placement management</h3><ul><li>Overview of drives; Add New Drive; Manage Existing Drives; Edit Information; Update Results; View Submission/Review Status.</li><li>Form sections: Company Information, Job Information, Eligibility Criteria, Hiring Process, Drive Schedule, Additional Instructions/Documents.</li><li>Actions: Save as Draft, Preview, Submit for Review.</li></ul>
+<div class="note">No in-platform job application or placement registration is included. Named placement results require college authorisation and student consent; otherwise show anonymised or aggregate information.</div>
+</section>
+
+<section id="workflow">
+<h2>9. Approval and publishing workflows</h2>
+<h3>Professor access</h3><ol><li>Professor submits access request with full name, college/branch, official college email and phone number.</li><li>Request remains Pending.</li><li>Principal verifies and approves/rejects.</li><li>Only approved Professors receive publisher controls.</li></ol>
+<h3>Event content</h3><ol><li>Principal/approved Professor creates or edits event draft.</li><li>Submit for review.</li><li>Authorised reviewer approves, requests correction or rejects.</li><li>Only approved/published events appear to students.</li></ol>
+<h3>Placement content</h3><ol><li>Authorised placement publisher creates draft.</li><li>Save Draft → Preview → Submit for Review.</li><li>Authorised reviewer approves, requests correction or rejects.</li><li>Only approved information is published to eligible students.</li></ol>
+</section>
+
+<section id="design">
+<h2>10. Visual design system</h2>
+<table><thead><tr><th>Token</th><th>Value / use</th></tr></thead><tbody>
+<tr><td>Navy blue</td><td><code>#102A56</code> — navigation, headings and primary surfaces</td></tr>
+<tr><td>Orange</td><td><code>#F97316</code> — primary action and highlights</td></tr>
+<tr><td>Light blue</td><td><code>#EFF6FF</code> — soft backgrounds and selected surfaces</td></tr>
+<tr><td>White</td><td><code>#FFFFFF</code> — cards and content surfaces</td></tr>
+<tr><td>Dark slate</td><td><code>#1E293B</code> — primary text</td></tr>
+<tr><td>Soft grey</td><td><code>#F1F5F9</code> — page background</td></tr>
+<tr><td>Typography</td><td>Poppins or Inter; clear hierarchy and readable line-height</td></tr>
+</tbody></table>
+<p>Use a clean, modern and professional college website style. Maintain consistent spacing, card radius, icon style, button hierarchy and accessible contrast. Responsive layout must support desktop, laptop, tablet and mobile.</p>
+</section>
+
+<section id="states">
+<h2>11. Navigation, interaction and UI states</h2>
+<ul><li>Every navigation link and button must have a working destination/action.</li><li>Every category button must filter the correct content.</li><li>Search must return relevant results; combined filters must work together.</li><li>View Details must open the correct event/placement record.</li><li>Provide clear empty states for no matching events/placements and a Clear Filters action.</li><li>Provide loading, error, success and field-validation states.</li><li>Use confirmation before cancellation or other destructive actions.</li><li>Keep Back navigation consistent and within the application.</li></ul>
+</section>
+
+<section id="security">
+<h2>12. Security and privacy</h2>
+<ul><li>No public access for non-KLE users.</li><li>Show only approved events and approved placement information to eligible students.</li><li>Professor access requires Principal approval.</li><li>Student cannot access publisher, approval or shortlisting controls.</li><li>Placement records are restricted to verified 5th/6th-semester students and authorised staff.</li><li>Protect student phone numbers, register numbers, team member details and named placement outcomes.</li><li>Backend permissions must enforce access; hiding frontend buttons is not sufficient.</li><li>Never place service-role credentials or plaintext passwords in frontend files.</li></ul>
+</section>
+
+<section id="technology">
+<h2>13. Technical boundaries</h2>
+<table><thead><tr><th>Layer</th><th>Current direction</th></tr></thead><tbody>
+<tr><td>Frontend</td><td>Google AI Studio is the current frontend design/build environment. Use its current project choice provisionally.</td></tr>
+<tr><td>Backend</td><td>Not finalised; future backend must enforce identity, role, college, semester and workflow rules.</td></tr>
+<tr><td>Database</td><td>Not finalised. Supabase may be evaluated later; do not treat it as selected.</td></tr>
+<tr><td>Authentication/storage</td><td>Provider and KLE identity integration remain open.</td></tr>
+<tr><td>AI/notifications</td><td>Optional providers and integrations remain open; AI output must never auto-publish.</td></tr>
+</tbody></table>
+<p>The prototype should use sample/mock data and clearly indicate that persistence and production access controls are not connected unless verified.</p>
+</section>
+
+<section id="decisions">
+<h2>14. Open decisions before production</h2>
+<ul><li>KLE authentication provider and official student roster source.</li><li>Final backend, database, hosting and file storage; Supabase is only a candidate.</li><li>Whether Principal approval is required for every event/placement publication or delegation is allowed.</li><li>Placement semester eligibility source and exceptions.</li><li>Team size, member identity and consent requirements.</li><li>Registration cancellation cut-off and duplicate-registration exceptions.</li><li>Notification channels/provider and named placement-outcome consent process.</li></ul>
+</section>
+
+<section id="prompt">
+<h2>15. Google AI Studio build instruction</h2>
+<div class="prompt">Read 00_INDEX.md first, then all relevant project documents. Treat the updated PRD as authoritative for product scope and permissions.
+
+Create a responsive KLE-only frontend prototype using the current Google AI Studio project approach. Do not assume the final backend, authentication provider or database. Use clearly labelled Sample Data and do not claim that data is persisted or that real access control is active unless connected and verified.
+
+Build the three-card introduction before sign-in; role-aware Student, Professor, Principal and Main Admin experiences; event listing/details/search/combined filters/calendar; individual and team event registration; pending-only student cancellation; authorised registration management/shortlisting; and placement listing/details/updates/management restricted to verified 5th- and 6th-semester students.
+
+Principal must approve Professor access before publishing controls are enabled. Keep Main Admin separate from Principal. Students must see approved events only and approved placement information only when eligible. Do not change roles or permissions.
+
+Use the exact design tokens: #102A56, #F97316, #EFF6FF, #FFFFFF, #1E293B and #F1F5F9; typography Poppins or Inter. Ensure desktop, laptop, tablet and mobile responsiveness, working navigation, correct details routing, category/search/filter behaviour, combined filters, loading/empty/error/success/validation states and consistent Back navigation.
+
+Do not add job application submission, payment, attendance, WhatsApp, public access or unapproved features. Do not expose private student data or named placement outcomes without authorisation and consent. Keep all unresolved backend/database/policy choices clearly marked as open decisions. This task is frontend design/prototyping, not a request to output code in the documentation.</div>
+</section>
+
+<footer>KLE Campus Events &amp; Placement Platform · Frontend Design Reference · Version 2.0</footer>
+</main>
+</div>
+</body>
+</html>
